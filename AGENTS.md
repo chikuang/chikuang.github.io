@@ -16,7 +16,10 @@ requested updates, not a request for unattended monitoring or a schedule.
   existing student markers and award attribution.
 - Update publications in `website/config.toml` using the existing format and
   sorting. Add the paper to each relevant student's Group introduction using
-  the next available P-number; keep existing paper and software links intact.
+  a descriptive project short name (for example, Agentic RAG or PUAudit), retaining
+  the paper icon; keep existing paper and software links intact.
+  Display student Talk activities only when the presentation won an award;
+  mark verified qualifying activities with `award_winning = true`.
 - Update the latest canonical CV source and its editorial date. The current
   source is Overleaf project `5b8fdcb00cf8821d571632b4`, `Long/Long_CV.tex` and
   `Long/publications.bib`, synced locally under
