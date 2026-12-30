@@ -1,5 +1,9 @@
 (() => {
  const slides=[...document.querySelectorAll('section')];
+ const marks=document.querySelector('.course-marks');
+ slides.forEach(s=>s.addEventListener('scroll',()=>{
+   if(!s.hidden) marks.classList.toggle('scrolled',s.scrollTop>8);
+ },{passive:true}));
  const viewer=document.createElement("dialog");
  viewer.setAttribute("aria-label","Enlarged figure");
  viewer.innerHTML='<button aria-label="Close enlarged figure">×</button><img alt="">';
@@ -10,7 +14,11 @@
    img.setAttribute('role','button');
    img.setAttribute('aria-label','Enlarge figure: '+img.alt);
    img.title='Click to enlarge';
-   img.onclick=()=>{const focus=viewer.querySelector('img');focus.src=img.src;focus.alt=img.alt;viewer.showModal();};
+   img.onclick=()=>{const focus=viewer.querySelector('img');focus.src=img.src;focus.alt=img.alt;
+    viewer.querySelector('.plot-key')?.remove();
+    const key=img.closest('.plot-pair')?.querySelector('.plot-key');
+    if(key)viewer.append(key.cloneNode(true));
+    viewer.showModal();};
    img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();img.click();}};
  });
  const get=id=>document.getElementById(id);
@@ -49,6 +57,7 @@
    const current=slides[page-1];
    slides.forEach(s=>{s.hidden=s!==current;});
    current.scrollTop=0;
+   marks.classList.remove('scrolled');
    if(help.open)help.close();
    get('symbols').hidden=!current.dataset.key;
    get('chart').hidden=!current.dataset.chart;
