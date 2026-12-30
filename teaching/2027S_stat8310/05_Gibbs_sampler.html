@@ -160,7 +160,7 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="custom-callouts-v2.css">
+<link rel="stylesheet" href="course-8310.css">
 </head>
 
 <body class="nav-sidebar floating nav-fixed quarto-light">
@@ -436,7 +436,8 @@ Y_1, \dots, Y_n \mid \theta, \sigma^2 \;\overset{i.i.d.}{\sim}\; N(\theta, \sigm
 <p>In the conjugate case where <span class="math inline">\(\tau_0^2\)</span> is proportional to <span class="math inline">\(\sigma^2\)</span>, we showed that the marginal posterior distribution <span class="math display">\[
 p(\sigma^2 \mid y_1,\ldots,y_n)
 \]</span> is an inverse-gamma distribution. In this setting, MC samples of <span class="math inline">\((\theta,\sigma^2)\)</span> from the joint posterior distribution can be obtained by the following two-step procedure:</p>
-<div class="callout-algorithm">
+<div id="alg-direct-normal" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 5.1 (Direct sampling for the conjugate normal model)</strong></span> &nbsp;</p>
 <ol type="1">
 <li><p>Sample <span class="math display">\[
 \sigma^{2(s)} \sim p(\sigma^2 \mid y_1,\ldots,y_n),
@@ -540,8 +541,8 @@ p_D(\theta_k \mid y_1,\ldots,y_n)
 p_D(\theta_k,\tilde{\sigma}_h^2 \mid y_1,\ldots,y_n).
 \]</span></p>
 <p>A similar expression holds for <span class="math inline">\(\tilde{\sigma}^2\)</span>.</p>
-<div class="callout-example" title="Midge data">
-<p>We illustrate the discrete (grid-based) posterior approximation using the <em>midge data</em> from <span class="citation" data-cites="hoff:2009:book">Hoff (<a href="references.html#ref-hoff:2009:book" role="doc-biblioref">2009</a>)</span>. The sample summaries are <span class="math display">\[
+<div id="exm-midge" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5.1 (Midge data)</strong></span> We illustrate the discrete (grid-based) posterior approximation using the <em>midge data</em> from <span class="citation" data-cites="hoff:2009:book">Hoff (<a href="references.html#ref-hoff:2009:book" role="doc-biblioref">2009</a>)</span>. The sample summaries are <span class="math display">\[
 n = 9, \qquad \bar y = 1.804, \qquad s^2 = 0.017.
 \]</span></p>
 <p>In the conjugate normal–inverse-gamma setup, the prior variance of <span class="math inline">\(\theta\)</span> is tied to the sampling variance (through <span class="math inline">\(\sigma^2/\kappa_0\)</span>). When <span class="math inline">\(s^2\)</span> is very small, this can unintentionally force the prior uncertainty about <span class="math inline">\(\theta\)</span> to be unrealistically small. The <strong>semiconjugate</strong> prior avoids this coupling.</p>
@@ -770,7 +771,8 @@ Let <span class="math display">\[
 p(\theta,\sigma^2 \mid y_1,\ldots,y_n)
 \]</span> as <span class="math inline">\(s \to \infty\)</span>.<br>
 This iterative procedure is known as the <strong>Gibbs sampler</strong>, a special case of Markov chain Monte Carlo (MCMC) methods.</p>
-<div class="callout-algorithm" title="Gibbs Sampler">
+<div id="alg-gibbs-normal" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 5.2 (Gibbs Sampler)</strong></span> &nbsp;</p>
 <ol type="1">
 <li><p>Sample <span class="math display">\[
 \theta^{(s+1)} \sim p\!\left(\theta \mid \tilde{\sigma}^{2(s)}, y_1,\ldots,y_n\right).
@@ -1141,6 +1143,7 @@ p(\theta,\sigma^2 \mid y_1,\ldots,y_n).
 </section>
 <section id="gibbs-sampler-using-an-r-package" class="level2" data-number="5.6">
 <h2 data-number="5.6" class="anchored" data-anchor-id="gibbs-sampler-using-an-r-package"><span class="header-section-number">5.6</span> Gibbs sampler using an R package</h2>
+<p>We now fit the model in <a href="#exm-midge" class="quarto-xref">Example&nbsp;<span>5.1</span></a> using JAGS. Compare its posterior summaries with the draws from <a href="#alg-gibbs-normal" class="quarto-xref">alg.&nbsp;<span>5.2</span></a>.</p>
 <p>So far, we have implemented the Gibbs sampler by hand in R. In practice, a common alternative is to use a package interface to <a href="https://mcmc-jags.sourceforge.io/"><strong>JAGS</strong></a>, such as <a href="https://cran.r-project.org/package=rjags"><code>rjags</code></a> or a higher-level wrapper like <a href="https://cran.r-project.org/package=jagsUI"><code>jagsUI</code></a>. These tools let us specify the model, data, and parameters to monitor, and then run the Gibbs sampler automatically. Note that these packages require <a href="https://mcmc-jags.sourceforge.io/"><strong>JAGS</strong></a> to be installed on your system. See the <a href="https://cran.r-project.org/web/packages/jagsUI/jagsUI.pdf">jagsUI package documentation</a> and the <a href="./App_B-jags.html">JAGS appendix</a>.</p>
 <section id="example-using-jagsui" class="level3" data-number="5.6.1">
 <h3 data-number="5.6.1" class="anchored" data-anchor-id="example-using-jagsui"><span class="header-section-number">5.6.1</span> Example: using <code>jagsUI</code></h3>
@@ -1295,8 +1298,8 @@ p(\theta,\sigma^2 \mid y_1,\ldots,y_n).
 \boldsymbol{\phi}^{(0)} = (\phi_1^{(0)},\ldots,\phi_p^{(0)}),
 \]</span></p>
 <p>the Gibbs sampler generates a sequence of samples by updating each component from its <strong>full conditional distribution</strong>.</p>
-<div class="callout-algorithm" title="Gibbs sampling updates">
-<p>At iteration <span class="math inline">\(s\)</span>:</p>
+<div id="alg-gibbs-sweep" class="theorem algorithm">
+<p><span class="theorem-title"><strong>Algorithm 5.3 (Gibbs sampling updates)</strong></span> At iteration <span class="math inline">\(s\)</span>:</p>
 <ol type="1">
 <li><p>Sample<br>
 <span class="math display">\[
@@ -1341,8 +1344,8 @@ p(\boldsymbol{\phi}^{(s)} \mid \boldsymbol{\phi}^{(s-1)}).
 \{\boldsymbol{\phi}^{(s)}\}
 \]</span></p>
 <p>is therefore a <strong>Markov chain</strong>.</p>
-<div class="callout-definition" title="Markov property">
-<p>A sequence of random variables <span class="math inline">\(\{\boldsymbol{\phi}^{(s)}\}\)</span> has the <strong>Markov property</strong> if the distribution of each new sample depends only on the previous sample, and not on any earlier samples. Formally, for all <span class="math inline">\(s\)</span>,</p>
+<div id="def-markov-property" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5.1 (Markov property)</strong></span> A sequence of random variables <span class="math inline">\(\{\boldsymbol{\phi}^{(s)}\}\)</span> has the <strong>Markov property</strong> if the distribution of each new sample depends only on the previous sample, and not on any earlier samples. Formally, for all <span class="math inline">\(s\)</span>,</p>
 <p><span class="math display">\[
 p(\boldsymbol{\phi}^{(s)} \mid \boldsymbol{\phi}^{(0)},\ldots,\boldsymbol{\phi}^{(s-1)})
 =
@@ -1350,8 +1353,8 @@ p(\boldsymbol{\phi}^{(s)} \mid \boldsymbol{\phi}^{(
 s-1)}).
 \]</span></p>
 </div>
-<div class="callout-definition" title="Markov chain">
-<p>A <strong>Markov chain</strong> is a sequence of random variables <span class="math inline">\(\{\boldsymbol{\phi}^{(s)}\}\)</span> that satisfies the Markov property. In other words, it is a sequence where the distribution of each new sample depends only on the immediately preceding sample.</p>
+<div id="def-markov-chain" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 5.2 (Markov chain)</strong></span> A <strong>Markov chain</strong> is a sequence of random variables <span class="math inline">\(\{\boldsymbol{\phi}^{(s)}\}\)</span> that satisfies the Markov property. In other words, it is a sequence where the distribution of each new sample depends only on the immediately preceding sample.</p>
 </div>
 <p>Under mild regularity conditions, the stationary distribution of this Markov chain is the target posterior distribution</p>
 <p><span class="math display">\[
@@ -1386,8 +1389,8 @@ E[g(\boldsymbol{\phi})]
 <p><span class="math display">\[
 \textbf{Markov Chain Monte Carlo (MCMC)}.
 \]</span></p>
-<div class="callout-example" title="semiconjugate normal model">
-<p>In the semiconjugate normal model, the Gibbs sampler produces samples</p>
+<div id="exm-semiconjugate" class="theorem example">
+<p><span class="theorem-title"><strong>Example 5.2 (Semiconjugate normal model)</strong></span> In the semiconjugate normal model, the Gibbs sampler produces samples</p>
 <p><span class="math display">\[
 \{(\theta^{(1)},\sigma^{2(1)}),\ldots,
 (\theta^{(1000)},\sigma^{2(1000)})\}
@@ -1512,6 +1515,52 @@ Hoff, Peter D. 2009. <em>A First Course in Bayesian Statistical Methods</em>. Sp
 </section>
 
 </main> <!-- /main -->
+<script>
+(() => {
+  const root = document.querySelector("main");
+  if (!root) return;
+  const folds = Array.from(root.querySelectorAll("details.code-fold"));
+  if (!folds.length) return;
+  let scale = 100;
+  const group = document.createElement("div");
+  group.className = "course-code-tools";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Code display for this chapter");
+  function button(label, help, f) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = help;
+    b.setAttribute("aria-label",help);
+    b.addEventListener("click", f);
+    group.append(b);
+    return b;
+  }
+  button("Show all code","Show all code in this chapter",()=>folds.forEach(d=>d.open=true));
+  button("Hide all code","Hide all code in this chapter",()=>folds.forEach(d=>d.open=false));
+  const smaller = button("A−","Decrease code and output size",()=>resize(-10));
+  const value = button("100%","Reset code and output size",()=>resize(0));
+  const bigger = button("A+","Increase code and output size",()=>resize(10));
+  function resize(step) {
+    scale = step ? Math.min(200,Math.max(80,scale + step)) : 100;
+    root.style.setProperty("--course-code-size", (scale*.009)+"em");
+    smaller.disabled = scale===80;
+    bigger.disabled = scale===200;
+    value.textContent=scale+"%";
+  }
+  for (const d of folds) {
+    const summary=d.querySelector("summary");
+    if (!summary) continue;
+    const label=summary.textContent.trim();
+    const sync=()=>{summary.textContent=d.open?label.replace(/^Show /,"Hide "):label;};
+    d.addEventListener("toggle",sync);
+    sync();
+  }
+  const header=root.querySelector("#title-block-header,h1");
+  if (header) header.after(group);
+  else root.prepend(group);
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

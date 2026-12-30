@@ -160,7 +160,7 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="custom-callouts-v2.css">
+<link rel="stylesheet" href="course-8310.css">
 </head>
 
 <body class="nav-sidebar floating nav-fixed quarto-light">
@@ -393,6 +393,7 @@ window.Quarto = {
 <p>This question motivates the study of <strong>MCMC diagnostics</strong>.</p>
 <section id="why-do-we-need-diagnostics" class="level2" data-number="6.1">
 <h2 data-number="6.1" class="anchored" data-anchor-id="why-do-we-need-diagnostics"><span class="header-section-number">6.1</span> Why do we need diagnostics?</h2>
+<p>Recall <a href="05_Gibbs_sampler.html#def-markov-chain" class="quarto-xref">Definition&nbsp;<span>5.2</span></a> and the successive updates in <a href="05_Gibbs_sampler.html#alg-gibbs-sweep" class="quarto-xref">alg.&nbsp;<span>5.3</span></a>. How much information do dependent draws provide? We will use <a href="#exm-autocorrelation" class="quarto-xref">Example&nbsp;<span>6.1</span></a> and <a href="#exm-mcmc-diagnostics" class="quarto-xref">Example&nbsp;<span>6.2</span></a> to investigate.</p>
 <p>The purpose of MC or MCMC approximation is to generate a sequence of parameter values</p>
 <p><span class="math display">\[
 \{\phi^{(1)}, \dots, \phi^{(S)}\}
@@ -901,8 +902,8 @@ E\left[
 <li>If autocorrelation remains large for many lags, the chain mixes slowly.</li>
 <li>High autocorrelation means we need many more samples to achieve a good approximation.</li>
 </ul>
-<div class="callout-example" title="Autocorrelation">
-<p>If we have an independent MC sample, the autocorrelation is zero at all lags. In this case, (auto)correlation is not a problem. As a result, the <code>acf()</code> function will show a spike at lag 0 and essentially zero autocorrelation at all other lags.</p>
+<div id="exm-autocorrelation" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.1 (Autocorrelation)</strong></span> If we have an independent MC sample, the autocorrelation is zero at all lags. In this case, (auto)correlation is not a problem. As a result, the <code>acf()</code> function will show a spike at lag 0 and essentially zero autocorrelation at all other lags.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -1024,8 +1025,8 @@ E\left[
 <ul>
 <li>a very small effective sample size, indicating that the chain is highly inefficient.</li>
 </ul>
-<div class="callout-example" title="traceplots, ACFs, and effective sample size">
-<p>The following code reruns the Gibbs sampler so that the matrix PHI is available for diagnostic plots and effective sample size calculations.</p>
+<div id="exm-mcmc-diagnostics" class="theorem example">
+<p><span class="theorem-title"><strong>Example 6.2 (Trace plots, autocorrelation and effective sample size)</strong></span> The following code reruns the Gibbs sampler so that the matrix PHI is available for diagnostic plots and effective sample size calculations.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -1729,6 +1730,52 @@ Hoff, Peter D. 2009. <em>A First Course in Bayesian Statistical Methods</em>. Sp
 </section>
 
 </main> <!-- /main -->
+<script>
+(() => {
+  const root = document.querySelector("main");
+  if (!root) return;
+  const folds = Array.from(root.querySelectorAll("details.code-fold"));
+  if (!folds.length) return;
+  let scale = 100;
+  const group = document.createElement("div");
+  group.className = "course-code-tools";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Code display for this chapter");
+  function button(label, help, f) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = help;
+    b.setAttribute("aria-label",help);
+    b.addEventListener("click", f);
+    group.append(b);
+    return b;
+  }
+  button("Show all code","Show all code in this chapter",()=>folds.forEach(d=>d.open=true));
+  button("Hide all code","Hide all code in this chapter",()=>folds.forEach(d=>d.open=false));
+  const smaller = button("A−","Decrease code and output size",()=>resize(-10));
+  const value = button("100%","Reset code and output size",()=>resize(0));
+  const bigger = button("A+","Increase code and output size",()=>resize(10));
+  function resize(step) {
+    scale = step ? Math.min(200,Math.max(80,scale + step)) : 100;
+    root.style.setProperty("--course-code-size", (scale*.009)+"em");
+    smaller.disabled = scale===80;
+    bigger.disabled = scale===200;
+    value.textContent=scale+"%";
+  }
+  for (const d of folds) {
+    const summary=d.querySelector("summary");
+    if (!summary) continue;
+    const label=summary.textContent.trim();
+    const sync=()=>{summary.textContent=d.open?label.replace(/^Show /,"Hide "):label;};
+    d.addEventListener("toggle",sync);
+    sync();
+  }
+  const header=root.querySelector("#title-block-header,h1");
+  if (header) header.after(group);
+  else root.prepend(group);
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

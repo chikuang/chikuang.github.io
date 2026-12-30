@@ -141,7 +141,7 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="custom-callouts-v2.css">
+<link rel="stylesheet" href="course-8310.css">
 </head>
 
 <body class="nav-sidebar floating nav-fixed quarto-light">
@@ -483,8 +483,8 @@ Important
 <p><strong>Why is this useful?</strong></p>
 <p>Variational inference can be <strong>much faster than MCMC</strong>, especially in large or complicated models. This is one reason it is widely used in ML and large-scale Bayesian modelling.</p>
 <p>The tradeoff is that the <strong>approximation may be biased</strong>, because we are restricting attention to a smaller family of distributions.</p>
-<div class="callout-definition" title="Kullback–Leibler divergence">
-<p>The Kullback–Leibler (KL) divergence from <span class="math inline">\(q\)</span> to <span class="math inline">\(p\)</span> is</p>
+<div id="def-kl" class="theorem definition">
+<p><span class="theorem-title"><strong>Definition 9.1 (Kullback–Leibler divergence)</strong></span> The Kullback–Leibler (KL) divergence from <span class="math inline">\(q\)</span> to <span class="math inline">\(p\)</span> is</p>
 <p><span class="math display">\[
 \mathrm{KL}(q \,\|\, p)
 =
@@ -496,6 +496,7 @@ Important
 </section>
 <section id="the-elbo" class="level3" data-number="9.4.2">
 <h3 data-number="9.4.2" class="anchored" data-anchor-id="the-elbo"><span class="header-section-number">9.4.2</span> The ELBO</h3>
+<p>We can use <a href="#def-kl" class="quarto-xref">Definition&nbsp;<span>9.1</span></a> to express the gap between the log evidence and the evidence lower bound.</p>
 <p>Directly minimizing</p>
 <p><span class="math display">\[
 \mathrm{KL}(q(\theta)\,\|\,p(\theta\mid y))
@@ -944,6 +945,52 @@ They provide uncertainty quantification for parameters, functions, and predictio
 </section>
 
 </main> <!-- /main -->
+<script>
+(() => {
+  const root = document.querySelector("main");
+  if (!root) return;
+  const folds = Array.from(root.querySelectorAll("details.code-fold"));
+  if (!folds.length) return;
+  let scale = 100;
+  const group = document.createElement("div");
+  group.className = "course-code-tools";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Code display for this chapter");
+  function button(label, help, f) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = help;
+    b.setAttribute("aria-label",help);
+    b.addEventListener("click", f);
+    group.append(b);
+    return b;
+  }
+  button("Show all code","Show all code in this chapter",()=>folds.forEach(d=>d.open=true));
+  button("Hide all code","Hide all code in this chapter",()=>folds.forEach(d=>d.open=false));
+  const smaller = button("A−","Decrease code and output size",()=>resize(-10));
+  const value = button("100%","Reset code and output size",()=>resize(0));
+  const bigger = button("A+","Increase code and output size",()=>resize(10));
+  function resize(step) {
+    scale = step ? Math.min(200,Math.max(80,scale + step)) : 100;
+    root.style.setProperty("--course-code-size", (scale*.009)+"em");
+    smaller.disabled = scale===80;
+    bigger.disabled = scale===200;
+    value.textContent=scale+"%";
+  }
+  for (const d of folds) {
+    const summary=d.querySelector("summary");
+    if (!summary) continue;
+    const label=summary.textContent.trim();
+    const sync=()=>{summary.textContent=d.open?label.replace(/^Show /,"Hide "):label;};
+    d.addEventListener("toggle",sync);
+    sync();
+  }
+  const header=root.querySelector("#title-block-header,h1");
+  if (header) header.after(group);
+  else root.prepend(group);
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

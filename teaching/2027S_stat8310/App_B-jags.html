@@ -141,7 +141,7 @@ window.Quarto = {
 };
 </script>
 
-<link rel="stylesheet" href="custom-callouts-v2.css">
+<link rel="stylesheet" href="course-8310.css">
 </head>
 
 <body class="nav-sidebar floating nav-fixed quarto-light">
@@ -522,8 +522,8 @@ Y \mid \theta \sim \text{Binomial}(n,\theta),
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  theta <span class="sc">~</span> <span class="fu">dbeta</span>(a, b)</span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="callout-example" title="Poisson--Gamma model">
-<p><span class="math display">\[
+<div id="exm-jags-count" class="theorem example">
+<p><span class="theorem-title"><strong>Example 1 (Poisson–Gamma model)</strong></span> <span class="math display">\[
 Y_i \mid \theta \sim \text{Poisson}(\theta),
 \qquad
 \theta \sim \text{Gamma}(a,b)
@@ -540,8 +540,8 @@ Y_i \mid \theta \sim \text{Poisson}(\theta),
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<div class="callout-example" title="Normal model">
-<p><span class="math display">\[
+<div id="exm-jags-normal" class="theorem example">
+<p><span class="theorem-title"><strong>Example 2 (Normal model)</strong></span> <span class="math display">\[
 Y_i \mid \theta,\tau \sim \text{Normal}(\theta,\tau)
 \]</span></p>
 <p>Priors</p>
@@ -586,6 +586,7 @@ Y_i \mid \theta,\tau \sim \text{Normal}(\theta,\tau)
 </section>
 <section id="example-jags-workflow" class="level2">
 <h2 class="anchored" data-anchor-id="example-jags-workflow">Example JAGS workflow</h2>
+<p>We will apply this workflow to <a href="#exm-jags-count" class="quarto-xref">Example&nbsp;<span>1</span></a> and compare the simulations with the exact posterior in <a href="#exm-jags-poisson" class="quarto-xref">Example&nbsp;<span>3</span></a>.</p>
 <details class="code-fold">
 <summary>Show code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(jagsUI)</span>
@@ -666,8 +667,8 @@ Y_i \mid \theta,\tau \sim \text{Normal}(\theta,\tau)
 <span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  mu[i] <span class="ot">&lt;-</span> alpha <span class="sc">+</span> beta <span class="sc">*</span> x[i]</span>
 <span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
-<div class="callout-example" title="A completely worked example in JAGS: Poisson--Gamma model">
-<p>In this section we fit a simple Bayesian Poisson model in <strong>JAGS</strong>. Suppose</p>
+<div id="exm-jags-poisson" class="theorem example">
+<p><span class="theorem-title"><strong>Example 3 (Poisson–Gamma inference in JAGS)</strong></span> In this section we fit a simple Bayesian Poisson model in <strong>JAGS</strong>. Suppose</p>
 <p><span class="math display">\[
 Y_1,\ldots,Y_n \mid \theta \sim \text{i.i.d. Poisson}(\theta),
 \]</span></p>
@@ -1389,6 +1390,52 @@ DIC is an estimate of expected predictive error (lower is better).</code></pre>
 </section>
 
 </main> <!-- /main -->
+<script>
+(() => {
+  const root = document.querySelector("main");
+  if (!root) return;
+  const folds = Array.from(root.querySelectorAll("details.code-fold"));
+  if (!folds.length) return;
+  let scale = 100;
+  const group = document.createElement("div");
+  group.className = "course-code-tools";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Code display for this chapter");
+  function button(label, help, f) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = label;
+    b.title = help;
+    b.setAttribute("aria-label",help);
+    b.addEventListener("click", f);
+    group.append(b);
+    return b;
+  }
+  button("Show all code","Show all code in this chapter",()=>folds.forEach(d=>d.open=true));
+  button("Hide all code","Hide all code in this chapter",()=>folds.forEach(d=>d.open=false));
+  const smaller = button("A−","Decrease code and output size",()=>resize(-10));
+  const value = button("100%","Reset code and output size",()=>resize(0));
+  const bigger = button("A+","Increase code and output size",()=>resize(10));
+  function resize(step) {
+    scale = step ? Math.min(200,Math.max(80,scale + step)) : 100;
+    root.style.setProperty("--course-code-size", (scale*.009)+"em");
+    smaller.disabled = scale===80;
+    bigger.disabled = scale===200;
+    value.textContent=scale+"%";
+  }
+  for (const d of folds) {
+    const summary=d.querySelector("summary");
+    if (!summary) continue;
+    const label=summary.textContent.trim();
+    const sync=()=>{summary.textContent=d.open?label.replace(/^Show /,"Hide "):label;};
+    d.addEventListener("toggle",sync);
+    sync();
+  }
+  const header=root.querySelector("#title-block-header,h1");
+  if (header) header.after(group);
+  else root.prepend(group);
+})();
+</script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";
