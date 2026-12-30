@@ -522,7 +522,7 @@ This is the issue of <strong>mixing</strong> and <strong>autocorrelation</strong
 \]</span></p>
 <p>Conditional on <span class="math inline">\(\delta\)</span>, the variable <span class="math inline">\(\theta\)</span> follows a normal distribution:</p>
 <p><span class="math display">\[
-\theta \mid \delta \sim \text{Normal}(\mu_\delta,\sigma_\delta).
+\theta \mid \delta \sim \text{Normal}(\mu_\delta,\sigma_\delta^2).
 \]</span></p>
 <p>The parameters are</p>
 <p><span class="math display">\[
@@ -708,7 +708,7 @@ p(\delta,\theta) = p(\delta)p(\theta \mid \delta).
 \]</span></p>
 <p>The full conditional distribution of <span class="math inline">\(\theta\)</span> is already known:</p>
 <p><span class="math display">\[
-\theta \mid \delta \sim \text{Normal}(\mu_\delta,\sigma_\delta).
+\theta \mid \delta \sim \text{Normal}(\mu_\delta,\sigma_\delta^2).
 \]</span></p>
 <p>Using Bayes’ rule, the full conditional distribution of <span class="math inline">\(\delta\)</span> given <span class="math inline">\(\theta\)</span> is</p>
 <p><span class="math display">\[
@@ -748,6 +748,17 @@ p(\delta,\theta) = p(\delta)p(\theta \mid \delta).
 <p>A long MCMC chain is not automatically a good MCMC chain.</p>
 <p>If the chain mixes slowly, then many consecutive draws carry nearly the same information.</p>
 </div>
+</div>
+<p><strong>Can the pooled fraction hide a problem?</strong> As an illustration, suppose two runs have equal lengths. Count how often each chain visits the left component. The two fractions are 0.85 and 0.05. Since the chains have equal lengths, pooling gives their average, 0.45. That matches the dashed target line.</p>
+<div id="fig-read-occupancy" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two equally long chains spend 85 and 5 percent of their draws in the left component. Pooling gives the target 45 percent.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-occupancy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lectures/figures/occupancy.png" class="img-fluid figure-img" style="width:78.0%" alt="Two equally long chains spend 85 and 5 percent of their draws in the left component. Pooling gives the target 45 percent.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-occupancy-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.1: The separate bars reveal the disagreement. Check transitions and initial states before combining draws.
+</figcaption>
+</figure>
 </div>
 </section>
 <section id="example-code-mc-and-gibbs-sampling-for-the-mixture-model" class="level2" data-number="6.8">
@@ -903,7 +914,7 @@ E\left[
 <li>High autocorrelation means we need many more samples to achieve a good approximation.</li>
 </ul>
 <div id="exm-autocorrelation" class="theorem example">
-<p><span class="theorem-title"><strong>Example 6.1 (Autocorrelation)</strong></span> If we have an independent MC sample, the autocorrelation is zero at all lags. In this case, (auto)correlation is not a problem. As a result, the <code>acf()</code> function will show a spike at lag 0 and essentially zero autocorrelation at all other lags.</p>
+<p><span class="theorem-title"><strong>Example 6.1 (Autocorrelation)</strong></span> If we have an independent MC sample, the autocorrelation is zero at all positive lags. In this case, (auto)correlation is not a problem. As a result, the <code>acf()</code> function will show a spike at lag 0 and essentially zero autocorrelation at all other lags.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show R code</summary>
@@ -1025,6 +1036,17 @@ E\left[
 <ul>
 <li>a very small effective sample size, indicating that the chain is highly inefficient.</li>
 </ul>
+<p><strong>How many draws are informative about the mean?</strong> For a stationary first-order autoregressive process with lag-one correlation <span class="math inline">\(\rho\)</span>, the effective sample size for a mean is approximately <span class="math inline">\(S(1-\rho)/(1+\rho)\)</span>. Hold the number of retained draws at 3,800. Assume lag correlations follow the first-order autoregressive model. At correlation 0.5, divide by <span class="math inline">\((1+0.5)/(1-0.5)=3\)</span>. The mean has the precision of about 1,267 independent draws.</p>
+<div id="fig-read-ess" class="quarto-float quarto-figure quarto-figure-center anchored" alt="With 3,800 draws the approximate effective size drops from 1,267 to 200 as lag-one correlation rises from 0.5 to 0.9.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-ess-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lectures/figures/ess.png" class="img-fluid figure-img" style="width:78.0%" alt="With 3,800 draws the approximate effective size drops from 1,267 to 200 as lag-one correlation rises from 0.5 to 0.9.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-ess-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: At 0.9 the divisor grows to 19. The same run now gives about 200 effective draws for the mean.
+</figcaption>
+</figure>
+</div>
 <div id="exm-mcmc-diagnostics" class="theorem example">
 <p><span class="theorem-title"><strong>Example 6.2 (Trace plots, autocorrelation and effective sample size)</strong></span> The following code reruns the Gibbs sampler so that the matrix PHI is available for diagnostic plots and effective sample size calculations.</p>
 <div class="cell">

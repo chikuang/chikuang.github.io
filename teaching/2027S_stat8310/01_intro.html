@@ -275,9 +275,11 @@ window.Quarto = {
     <h2 id="toc-title">Table of contents</h2>
    
   <ul>
-  <li><a href="#why-bayesian" id="toc-why-bayesian" class="nav-link active" data-scroll-target="#why-bayesian"><span class="header-section-number">1.1</span> Why Bayesian?</a></li>
-  <li><a href="#some-bayesian-topics-and-their-computational-focus" id="toc-some-bayesian-topics-and-their-computational-focus" class="nav-link" data-scroll-target="#some-bayesian-topics-and-their-computational-focus"><span class="header-section-number">1.2</span> Some Bayesian Topics and their Computational Focus</a></li>
-  <li><a href="#interesting-article" id="toc-interesting-article" class="nav-link" data-scroll-target="#interesting-article"><span class="header-section-number">1.3</span> Interesting Article:</a></li>
+  <li><a href="#from-inspection-data-to-a-likelihood" id="toc-from-inspection-data-to-a-likelihood" class="nav-link active" data-scroll-target="#from-inspection-data-to-a-likelihood"><span class="header-section-number">1.1</span> From inspection data to a likelihood</a></li>
+  <li><a href="#updating-and-predicting" id="toc-updating-and-predicting" class="nav-link" data-scroll-target="#updating-and-predicting"><span class="header-section-number">1.2</span> Updating and predicting</a></li>
+  <li><a href="#why-bayesian" id="toc-why-bayesian" class="nav-link" data-scroll-target="#why-bayesian"><span class="header-section-number">1.3</span> Why Bayesian?</a></li>
+  <li><a href="#some-bayesian-topics-and-their-computational-focus" id="toc-some-bayesian-topics-and-their-computational-focus" class="nav-link" data-scroll-target="#some-bayesian-topics-and-their-computational-focus"><span class="header-section-number">1.4</span> Some Bayesian Topics and their Computational Focus</a></li>
+  <li><a href="#interesting-article" id="toc-interesting-article" class="nav-link" data-scroll-target="#interesting-article"><span class="header-section-number">1.5</span> Interesting Article:</a></li>
   </ul>
 </nav>
     </div>
@@ -303,10 +305,56 @@ window.Quarto = {
 </header>
 
 
-<p>The posterior distribution is obtained from the prior distribution and sampling model via <em>Bayes’ rule</em>:</p>
+<p>Let <span class="math inline">\(y\)</span> denote the data we observed and <span class="math inline">\(\theta\)</span> an unknown parameter in the set <span class="math inline">\(\Theta\)</span>. The prior density <span class="math inline">\(p(\theta)\)</span>, also written <span class="math inline">\(\pi(\theta)\)</span>, describes uncertainty before observing <span class="math inline">\(y\)</span>. With the data fixed, the sampling model gives a likelihood <span class="math inline">\(L(\theta)=p(y\mid\theta)\)</span>. The vertical bar means “given”.</p>
+<p><em>Bayes’ rule</em> multiplies the prior by the likelihood and divides by their integral. The denominator averages over all possible values <span class="math inline">\(\theta'\)</span> and makes the posterior density integrate to one.</p>
 <p><span class="math display">\[p(\theta \mid y)=\frac{p(y \mid \theta) p(\theta)}{\int_{\Theta} p(y \mid \theta') p(\theta') d \theta'}.\]</span></p>
-<section id="why-bayesian" class="level2" data-number="1.1">
-<h2 data-number="1.1" class="anchored" data-anchor-id="why-bayesian"><span class="header-section-number">1.1</span> Why Bayesian?</h2>
+<section id="from-inspection-data-to-a-likelihood" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="from-inspection-data-to-a-likelihood"><span class="header-section-number">1.1</span> From inspection data to a likelihood</h2>
+<p>A machine makes <span class="math inline">\(n=10\)</span> parts. Let <span class="math inline">\(Y_i=1\)</span> if part <span class="math inline">\(i\)</span> passes inspection and <span class="math inline">\(Y_i=0\)</span> otherwise. Suppose the outcomes are independent given a common pass probability <span class="math inline">\(\theta\)</span>. The random count <span class="math inline">\(Y=\sum_{i=1}^{10}Y_i\)</span> has observed value <span class="math inline">\(y=2\)</span>.</p>
+<ol type="1">
+<li>One specific ordering with two passes and eight failures has probability <span class="math inline">\(\theta^2(1-\theta)^8\)</span>.</li>
+<li>There are <span class="math inline">\(\binom{10}{2}=45\)</span> ways to place the passes. Adding those equally likely outcomes gives <span class="math inline">\(L(\theta)=\Pr(Y=2\mid\theta)=45\theta^2(1-\theta)^8\)</span>.</li>
+<li>Compare the same count under two proposed pass probabilities. The factor 45 cancels. At <span class="math inline">\(\theta=0.5\)</span>, successes and failures both have probability 0.5.</li>
+</ol>
+<p><span class="math display">\[
+\frac{L(0.2)}{L(0.5)}
+=\frac{45(0.2)^2(0.8)^8}{45(0.5)^2(0.5)^8}
+=\frac{0.301989888}{0.0439453125}
+\approx 6.87.
+\]</span></p>
+<p><strong>How much better does 0.2 fit?</strong> Hold the count fixed at two passes out of ten. Move along the horizontal axis to try different pass probabilities. At 0.2 the chance of this count is 0.3020. At 0.5 it is 0.0439.</p>
+<div id="fig-read-likelihood" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The binomial probability of exactly two passes peaks at 0.2 and drops from 0.3020 to 0.0439 by 0.5.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-likelihood-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lectures/figures/likelihood.png" class="img-fluid figure-img" style="width:78.0%" alt="The binomial probability of exactly two passes peaks at 0.2 and drops from 0.3020 to 0.0439 by 0.5.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-likelihood-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.1: Divide the unrounded heights. The observed count is about 6.87 times as likely under 0.2 as under 0.5.
+</figcaption>
+</figure>
+</div>
+<p>This ratio compares probabilities of the <strong>data</strong>. To obtain odds for two hypotheses, multiply their prior odds by this ratio. For a continuous prior, compare posterior probabilities of intervals by integrating the density.</p>
+</section>
+<section id="updating-and-predicting" class="level2" data-number="1.2">
+<h2 data-number="1.2" class="anchored" data-anchor-id="updating-and-predicting"><span class="header-section-number">1.2</span> Updating and predicting</h2>
+<p>A <span class="math inline">\(\mathrm{Beta}(a,b)\)</span> prior has density proportional to <span class="math inline">\(\theta^{a-1}(1-\theta)^{b-1}\)</span>. A uniform prior uses <span class="math inline">\(a=b=1\)</span>. After two passes and eight failures, add the counts to the shapes to get <span class="math inline">\(\mathrm{Beta}(3,9)\)</span>. The mean of a beta distribution is <span class="math inline">\(a/(a+b)\)</span>, so the predicted chance that part eleven passes is <span class="math inline">\(3/12\)</span>.</p>
+<p><span class="math display">\[
+\Pr(Y_{11}=1\mid y)=\int_0^1 \theta\,p(\theta\mid y)\,d\theta=0.25.
+\]</span></p>
+<p><strong>What changes after one more pass?</strong> Start with a uniform prior. Two passes and eight failures give posterior shapes 3 and 9. A pass on trial eleven increases only the first shape. The dashed curve shows the updated distribution.</p>
+<div id="fig-read-update" class="quarto-float quarto-figure quarto-figure-center anchored" alt="After one more pass the posterior density shifts right and its mean rises from 0.250 to 0.308.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-update-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lectures/figures/update.png" class="img-fluid figure-img" style="width:78.0%" alt="After one more pass the posterior density shifts right and its mean rises from 0.250 to 0.308.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-update-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1.2: The next pass probability rises from <span class="math inline">\(3/12=0.25\)</span> to <span class="math inline">\(4/13\approx0.308\)</span>.
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="why-bayesian" class="level2" data-number="1.3">
+<h2 data-number="1.3" class="anchored" data-anchor-id="why-bayesian"><span class="header-section-number">1.3</span> Why Bayesian?</h2>
 <ul>
 <li><strong>Intuitive probability interpretation</strong>: Directly quantifies uncertainty about parameters as probability distributions</li>
 <li><strong>Incorporates prior knowledge</strong>: Systematically combines domain expertise with data through the prior distribution</li>
@@ -320,8 +368,8 @@ window.Quarto = {
 </ul>
 <hr>
 </section>
-<section id="some-bayesian-topics-and-their-computational-focus" class="level2" data-number="1.2">
-<h2 data-number="1.2" class="anchored" data-anchor-id="some-bayesian-topics-and-their-computational-focus"><span class="header-section-number">1.2</span> Some Bayesian Topics and their Computational Focus</h2>
+<section id="some-bayesian-topics-and-their-computational-focus" class="level2" data-number="1.4">
+<h2 data-number="1.4" class="anchored" data-anchor-id="some-bayesian-topics-and-their-computational-focus"><span class="header-section-number">1.4</span> Some Bayesian Topics and their Computational Focus</h2>
 <div id="tbl-schedule" class="quarto-float quarto-figure quarto-figure-center anchored" data-tbl-cap="Course Schedule">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-schedule-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -414,8 +462,8 @@ Table&nbsp;1.1: Some of the Bayesian Topics and its computational related focuse
 </div>
 <hr>
 </section>
-<section id="interesting-article" class="level2" data-number="1.3">
-<h2 data-number="1.3" class="anchored" data-anchor-id="interesting-article"><span class="header-section-number">1.3</span> Interesting Article:</h2>
+<section id="interesting-article" class="level2" data-number="1.5">
+<h2 data-number="1.5" class="anchored" data-anchor-id="interesting-article"><span class="header-section-number">1.5</span> Interesting Article:</h2>
 <ul>
 <li>Goligher, E.C., Harhay, M.O. (2023). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10919113/">What Is the Point of Bayesian Analysis?</a>, American Journal of Respiratory and Critical Care Medicine, 209, 485–487.</li>
 </ul>

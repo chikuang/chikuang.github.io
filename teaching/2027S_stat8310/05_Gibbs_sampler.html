@@ -668,6 +668,17 @@ p_D(\theta_k \mid y_1,\ldots,y_n)
 </ul>
 </div>
 </div>
+<p><strong>Where is most posterior density concentrated?</strong> For the midge data, precision is <span class="math inline">\(\lambda=\tilde\sigma^2=1/\sigma^2\)</span>. Each point on the grid proposes a mean and a precision. The dashed line marks the sample mean. Multiply the two prior densities by the likelihood. Points on the same contour have equal posterior density.</p>
+<div id="fig-read-grid" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Joint density contours for the nine midge measurements surround a mean near 1.80 and precision near 55.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lectures/figures/grid.png" class="img-fluid figure-img" style="width:78.0%" alt="Joint density contours for the nine midge measurements surround a mean near 1.80 and precision near 55.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-grid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.1: To describe the mean alone, add the weights over all precision values at each mean on a uniform grid.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="sampling-from-the-conditional-distribution" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="sampling-from-the-conditional-distribution"><span class="header-section-number">5.4</span> Sampling from the Conditional Distribution</h2>
@@ -724,6 +735,17 @@ s_n^2(\theta) = \frac{1}{n}\sum_{i=1}^n (y_i-\theta)^2
 \]</span> is the unbiased estimator of <span class="math inline">\(\sigma^2\)</span> when <span class="math inline">\(\theta\)</span> is known.</p>
 <p>This result shows that we can easily sample from <span class="math inline">\(p(\sigma^2 \mid \theta, y_1,\ldots,y_n)\)</span>.<br>
 Similarly, as shown earlier, we can sample from <span class="math inline">\(p(\theta \mid \sigma^2, y_1,\ldots,y_n)\)</span>. But so far, we have not shown how to sample from the joint posterior distribution of <span class="math inline">\((\theta, \sigma^2)\)</span>, which is our ultimate goal, i.e., sampling from <span class="math inline">\(p(\theta,\sigma^2 \mid  y_1,\ldots,y_n)\)</span>.</p>
+<p><strong>Why does moving the mean change precision?</strong> The midge model uses a gamma prior with shape 0.5 and rate 0.005 for precision. Hold the proposed mean at 1.80. The nine squared deviations sum to 0.1352. The gamma shape is 5. Its rate is <span class="math inline">\(0.005+0.1352/2=0.0726\)</span>, giving mean precision about 68.87.</p>
+<div id="fig-read-precision" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The conditional density shifts towards smaller precision when the proposed mean moves from 1.80 to 1.95.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-precision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lectures/figures/precision.png" class="img-fluid figure-img" style="width:78.0%" alt="The conditional density shifts towards smaller precision when the proposed mean moves from 1.80 to 1.95.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-precision-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.2: At 1.95 the deviations grow. The rate increases and the distribution shifts towards lower precision.
+</figcaption>
+</figure>
+</div>
 <section id="motivation-for-gibbs-sampling" class="level3" data-number="5.4.1">
 <h3 data-number="5.4.1" class="anchored" data-anchor-id="motivation-for-gibbs-sampling"><span class="header-section-number">5.4.1</span> Motivation for Gibbs sampling</h3>
 <p>Suppose we were given a single draw <span class="math inline">\(\sigma^{2(1)}\)</span> from the marginal posterior <span class="math inline">\(p(\sigma^2 \mid y_1,\ldots,y_n)\)</span>.<br>
@@ -787,6 +809,17 @@ This iterative procedure is known as the <strong>Gibbs sampler</strong>, a speci
 <p>It generates a <em>dependent</em> sequence of parameter values <span class="math display">\[
 \bigl\{ \phi^{(1)}, \phi^{(2)}, \ldots, \phi^{(S)} \bigr\}.
 \]</span></p>
+</div>
+<p><strong>How does a Gibbs sweep move?</strong> Follow the orange path on the contours of the joint posterior for the midge data. Start at mean 1.65 and precision 100. Follow the first horizontal segment. Only the mean changes. For the vertical move, hold that new mean fixed and sample a precision.</p>
+<div id="fig-read-sweep" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three pairs of horizontal and vertical updates move from an initial mean of 1.65 and precision 100 into the main posterior region.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-sweep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="lectures/figures/sweep.png" class="img-fluid figure-img" style="width:78.0%" alt="Three pairs of horizontal and vertical updates move from an initial mean of 1.65 and precision 100 into the main posterior region.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-sweep-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5.3: Record the pair at the end of the vertical segment. Three pairs of moves give three completed sweeps.
+</figcaption>
+</figure>
 </div>
 <p>Below we give R code for implementing this Gibbs sampling scheme for the normal model with a semi-conjugate prior distribution.</p>
 <p>This algorithm is called the <em>Gibbs sampler</em>, and generates a <em>dependent</em> sequence of parameter values <span class="math display">\[

@@ -15,6 +15,32 @@
  });
  const get=id=>document.getElementById(id);
  const chapter=get('notes').getAttribute('href');
+ const help=document.createElement("dialog");
+ help.className="reference";
+ help.setAttribute("aria-labelledby","reference-heading");
+ document.body.append(help);
+ function reference(key){
+   const id=slides[page-1].dataset[key];
+   if(!id)return;
+   const src=get(id);
+   help.innerHTML='<button aria-label="Close reference" class="dismiss">×</button><h2 id="reference-heading"></h2>';
+   help.querySelector('h2').textContent=src.querySelector('h2').textContent;
+   const copy=src.querySelector('.body').cloneNode(true);
+   const img=copy.querySelector('img');
+   if(img){
+     img.removeAttribute("tabindex");
+     img.removeAttribute("role");
+     img.removeAttribute("aria-label");
+     img.removeAttribute("title");
+   }
+   help.append(copy);
+   help.querySelector('button').onclick=()=>help.close();
+   help.showModal();
+   help.scrollTop=0;
+ }
+ help.addEventListener('click',e=>{if(e.target===help)help.close();});
+ get('symbols').onclick=()=>reference('key');
+ get('chart').onclick=()=>reference('chart');
  const count=slides.length;
  let page=0;
  function show(){
@@ -23,6 +49,9 @@
    const current=slides[page-1];
    slides.forEach(s=>{s.hidden=s!==current;});
    current.scrollTop=0;
+   if(help.open)help.close();
+   get('symbols').hidden=!current.dataset.key;
+   get('chart').hidden=!current.dataset.chart;
    get('prev').disabled=page===1;
    get('next').disabled=page===count;
    get('counter').textContent=page+' / '+count;
@@ -45,7 +74,7 @@
  get('full').onclick=full;
  window.addEventListener('hashchange',show);
  window.addEventListener('keydown',e=>{
-   if(viewer.open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,select,textarea'))return;
+   if(viewer.open||help.open||e.altKey||e.metaKey||e.ctrlKey||e.target.matches('input,select,textarea'))return;
    if(e.key===' '&&e.target.closest('summary,button,a'))return;
    switch(e.key.toLowerCase()){
     case 'arrowright':case 'pagedown':case ' ':move(page+1);break;
@@ -53,6 +82,8 @@
     case 'home':move(1);break;
     case 'end':move(count);break;
     case 'o':move(Number(get('outline').hash.slice(1)));break;
+    case 'n':reference('key');break;
+    case 'g':reference('chart');break;
     case 'f':if(!get('full').hidden)full();break;
     default:return;
    }
