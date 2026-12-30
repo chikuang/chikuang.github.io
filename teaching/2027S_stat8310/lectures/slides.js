@@ -52,7 +52,7 @@
     case 'arrowleft':case 'pageup':move(page-1);break;
     case 'home':move(1);break;
     case 'end':move(count);break;
-    case 'o':move(2);break;
+    case 'o':move(Number(get('outline').hash.slice(1)));break;
     case 'f':if(!get('full').hidden)full();break;
     default:return;
    }
