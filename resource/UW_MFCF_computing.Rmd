@@ -1,82 +1,53 @@
 ---
-title: "MFCF computing resource shortguide"
+title: "Running R on Waterloo’s MFCF research servers"
 date: "2025-02-20"
-description: "Demonstrate how to use UW MFCF computing resources, including VPN, server connection, and running R scripts"
+lastmod: "2027-01-01"
+description: "A short guide to research accounts, off-campus access, Linux and Windows servers, and a first R job at the University of Waterloo."
 tags: ["tutorial", "computing"]
 categories: ["resources", "Computing"]
 output:
-  rmarkdown::html_document:
-    theme: readable
-    code_folding: hide
-    toc: true
-    toc_float: true
-    number_sections: true
+  blogdown::html_page:
+    toc: false
 ---
 
-```{r resource-heading-indent, echo=FALSE, results='asis'}
-input <- knitr::current_input()
-src <- if (is.null(input) || input == "") getwd() else dirname(normalizePath(input, winslash = "/", mustWork = FALSE))
-fp <- normalizePath(file.path(src, "..", "..", "static", "css", "resource-section-indent.css"), mustWork = FALSE)
-if (!is.na(fp) && file.exists(fp)) {
-  cat("<style type=\"text/css\">\n",
-      paste(readLines(fp, warn = FALSE), collapse = "\n"),
-      "\n</style>\n", sep = "")
-}
+The [Math Faculty Computing Facility (MFCF)](https://uwaterloo.ca/math-faculty-computing-facility/) supports the University of Waterloo's Faculty of Mathematics. This guide assumes you have a Waterloo research account. At Georgia State, use my [GSU research computing guide](/resources/gsu_computing/) instead.
+
+# Choose a connection {#which-operating-system-do-you-use}
+
+For an R script, I usually start with a terminal. Use Terminal on macOS or Linux, or PowerShell with OpenSSH on Windows. If your work depends on a Windows application, use the research desktop below.
+
+# Off-campus access {#download-cisco---the-vpn-software-if-you-are-off-campus}
+
+Connect to [Waterloo’s VPN](https://uwaterloo.ca/information-systems-technology/services/virtual-private-network-vpn) before opening a remote session off campus. Follow the university’s current instructions for your device. Check with MFCF if you have a WatIAM ID but are unsure whether your account includes research computing.
+
+# Choose a server {#open-the-software-and-connect-to-the-servers}
+
+- **Linux.** Follow the [research Linux login guide](https://uwaterloo.ca/math-faculty-computing-facility/accessing-research-linux-servers). For an ordinary session, replace `UWuserid` with your own user ID in the command below.
+- **Windows.** Follow the [remote desktop instructions](https://uwaterloo.ca/math-faculty-computing-facility/accessing-windowsmath). The PC name is `windows.math.uwaterloo.ca`.
+- **Larger jobs.** Compare the [Linux server hardware](https://uwaterloo.ca/math-faculty-computing-facility/services/service-catalogue-research-linux/research-linux-server-hardware) with your memory and CPU needs. For GPU or cluster work, check [GPU computing](https://uwaterloo.ca/math-faculty-computing-facility/services/graphics-processor-unit-gpu-computing) and the [research computing catalogue](https://uwaterloo.ca/math-faculty-computing-facility/services/categories/research-computing) for access requirements.
+
+```bash
+ssh UWuserid@linux.math.uwaterloo.ca
 ```
 
-**Only read if you wanna use school server**
+# Run a small R job {#running-code-on-the-server}
 
-# Which Operating System do you use?
-  +  In all OS, you can use `Terminal` or `cmd` to connect, but I perfer not using it as a beginner.
-  +  Windows, depends on the version of your OS… but I strongly recommend using [WSL2](https://docs.microsoft.com/en-us/windows/wsl/install-win10). Otherwise, you may use [Putty](https://www.putty.org/). In addition, I think [MobaXterm](https://mobaxterm.mobatek.net/) is a good choice to connect to the servers.
-  +  MacOS, well… you may just use terminal. I think even `Screen Sharing client`, a default software works. Alternative, you may use [royal TSX.](https://www.royalapps.com/ts/mac/features)
-  + Linux, I prefer [Remmina](https://remmina.org/).
+Once connected to Linux, change to the directory containing your script. Check that R is available before starting a longer analysis.
 
-# Download Cisco - the VPN software if you are off campus
+```bash
+Rscript --version
+Rscript -e 'print(mean(1:10))'
+```
 
-  + [Waterloo Web](https://uwaterloo.ca/information-systems-technology/services/virtual-private-network-vpn)
-  + Find the [installization guide](https://uwaterloo.ca/information-systems-technology/services/virtual-private-network-vpn/about-virtual-private-network-vpn#usingvpn) on the right hand side, and choose the appropriate OS.
-  + Type your WatIAM ID and password to download.
-  + Open Sever/connect to `cn-vpn-uwaterloo.ca` and type the account & password
-  + You may need to obtain the second password using the `DUO mobile` app.
+You should see `[1] 5.5` from the second command. Next, replace `your_code.R` with your script's filename. The following command writes standard output and error messages to a log in the current directory.
 
-# Open the software and connect to the servers
+```bash
+Rscript your_code.R > run.log 2>&1
+tail -n 20 run.log
+```
 
-1. Windows server - use [Microsoft RDP](https://www.microsoft.com/en-us/p/microsoft-remote-desktop/9wzdncrfj3ps?activetab=pivot:overviewtab) I think is the easiest way. Let me know if you do not know how to use.
+Use a fresh log name for each run you want to keep. The `>` operator overwrites an existing log.
 
-    * The address is yourWatIAMid@windows.math.uwaterloo.ca
+# Contact {#contact}
 
-2. Linux servers - use the thing you download in the first place.
-    * The address is `yourWatIAMid@cpuXXX.math.private.uwaterloo.ca`
-  * Description can be found [HERE](yourWatIAMid@windows.math.uwaterloo.ca) and [HERE](yourWatIAMid@windows.math.uwaterloo.ca)
-  * The description of the CPUs are in [HERE](yourWatIAMid@windows.math.uwaterloo.ca)
-
-3. High-performance computing (HPC) & Graphics processing unit (GPU) cluster/server
-    * It requires a bit more domain knowledge…
-    * There are some good readings, such as [1](https://uwaterloo.ca/math-faculty-computing-facility/sites/ca.math-faculty-computing-facility/files/uploads/files/gpu-review.pdf).
-    * It can do good in parallel computing (you have more cores).
-
-4. Check usage of the server you logged in
-  & some commands… e.g. `htop`, `top` for memory usage, and [a lot more](https://www.binarytides.com/linux-commands-hardware-info/)
-
-# Running code on the server
-
-1. log onto the (Linux) server, say, cpu151.math.private.uwaterloo.ca
-
-2. cd to the directory where your code is located.
-
-3. Type `Rscript your_code.R` to run the code.
-
-4. You may want to use the nohup command to run the code in the background. For example, `nohup Rscript your_code.R &`
-
-# Contact
-
-If you have questions or wonders, feel free to contact me
-
-  1. chi-kuang.yeh@uwaterloo.ca or chi-kuang.yeh@mail.mcgill.ca
-
-  2. I am currently a CANSSI Distinguish Postdoctoral Fellow at McGill University
-
-  3. My website is [https://chikuang.github.io/](https://chikuang.github.io/)
-
-  4. Life learner 😉
+For account or connection problems, contact the [MFCF Help Centre](https://uwaterloo.ca/math-faculty-computing-facility/help-centre). Include the server name, the time of the problem and the error message. Remove credentials and private data before sharing logs. For questions about this guide, my current contact details are on [my home page](/).
